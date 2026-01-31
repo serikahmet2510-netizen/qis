@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Админка — Платёж</title>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-app.js";
+import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBQpb3mSpomljZihoyOlj77a8F99Tm9IFc",
+  authDomain: "auction-top7.firebaseapp.com",
+  projectId: "auction-top7",
+  storageBucket: "auction-top7.firebasestorage.app",
+  messagingSenderId: "73096110012",
+  appId: "1:73096110012:web:8f014f6faae5d08bd455b9"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const ADMIN_PASSWORD = "123456";
+
+window.onload = () => {
+  const p = prompt("Пароль администратора");
+  if (p !== ADMIN_PASSWORD) {
+    alert("Неверный пароль");
+    document.body.innerHTML = "<h1>Доступ запрещён</h1>";
+  }
+};
+
+window.savePayment = async () => {
+  const id = document.getElementById("payId").value;
+  const name = document.getElementById("payName").value;
+  const amount = document.getElementById("payAmount").value;
+  const endTime = document.getElementById("payEndTime").value;
+  const wallet = document.getElementById("payWallet").value;
+
+  if (!id || !name || !amount || !endTime || !wallet) {
+    alert("Заполни все поля");
+    return;
+  }
+
+  await setDoc(doc(db, "payments", id), {
+    name: name,
+    amount: amount,
+    endTime: new Date(endTime).toISOString(),
+    wallet: wallet
+  });
+
+  // Формируем ссылку для человека
+  const link = location.origin + "/payment-view.html?pay=" + encodeURIComponent(id);
+
+  navigator.clipboard.writeText(link).then(() => {
+    alert("Сохранено ✅\nСсылка для человека скопирована:\n\n" + link);
+  });
+};
+</script>
+
+<style>
+body { font-family: Arial; background:#f5f5f5; padding:40px; text-align:center; }
+input, button { padding:8px; margin:5px; width:300px; }
+.box { background:white; padding:20px; border-radius:8px; display:inline-block; }
+</style>
+</head>
+
+<body>
+<div class="box">
+<h2>Создать платёж</h2>
+
+<input id="payId" placeholder="ID платежа (например pay1)"><br>
+<input id="payName" placeholder="ФИО человека"><br>
+<input id="payAmount" placeholder="Сумма (например 150000)"><br>
+<input type="datetime-local" id="payEndTime"><br>
+<input id="payWallet" placeholder="Номер карты или кошелька"><br>
+
+<button onclick="savePayment()">Сохранить и получить ссылку</button>
+</div>
+</body>
+</html>
